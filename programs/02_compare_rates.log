@@ -1,0 +1,577 @@
+1                                                          The SAS System                             12:59 Monday, November 2, 2015
+
+NOTE: Copyright (c) 2002-2012 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M0) 
+      Licensed to CORNELL UNIVERSITY-T&R, Site 70084769.
+NOTE: This session is executing on the Linux 2.6.32-573.3.1.el6.x86_64 (LIN X64) platform.
+
+
+
+NOTE: Updated analytical products:
+      
+      SAS/STAT 12.3 (maintenance)
+      SAS/ETS 12.3 (maintenance)
+      SAS/OR 12.3 (maintenance)
+      SAS/IML 12.3 (maintenance)
+      SAS/QC 12.3 (maintenance)
+
+NOTE: Additional host information:
+
+ Linux LIN X64 2.6.32-573.3.1.el6.x86_64 #1 SMP Thu Aug 13 22:55:16 UTC 2015 x86_64 CentOS release 6.3 (Final) 
+
+You are running SAS 9. Some SAS 8 files will be automatically converted 
+by the V9 engine; others are incompatible.  Please see 
+http://support.sas.com/rnd/migration/planning/platform/64bit.html
+
+PROC MIGRATE will preserve current SAS file attributes and is 
+recommended for converting all your SAS libraries from any 
+SAS 8 release to SAS 9.  For details and examples, please see
+http://support.sas.com/rnd/migration/index.html
+
+
+This message is contained in the SAS news file, and is presented upon
+initialization.  Edit the file "news" in the "misc/base" directory to
+display site-specific news and information in the program log.
+The command line option "-nonews" will prevent this display.
+
+
+
+
+NOTE: SAS initialization used:
+      real time           28.11 seconds
+      cpu time            0.03 seconds
+      
+
+NOTE: AUTOEXEC processing beginning; file is /home/fs01/lv39/autoexec.sas.
+
+NOTE: Libref OPMQA was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /home/lv39/Desktop/opm-qa
+NOTE: Libref HERE was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /ssgprojects/project0002/jma7lv39/nqwi/programs
+=========== running on compute-0-0.ecco ============
+
+NOTE: AUTOEXEC processing completed.
+
+1          /* check rates */
+2          
+3          %include "config.sas";
+NOTE: Libref OUTPUTS was successfully assigned as follows: 
+2 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+      Engine:        V9 
+      Physical Name: /ssgprojects/project0002/jma7lv39/nqwi/data/R2015Q1
+12         
+13         %let levelvars=HirA Sep FrmJbGn FrmJbLs HirR FrmJbGnS FrmJbLsS SepS HirAS;
+14         
+15         %macro create_rates(postname=sa_f_gn_ns_op_u,classvars=industry agegrp sex,where=sex='0' and agegrp='A00' and
+15       ! industry='00');
+16         
+17         data postrates;
+18         	set OUTPUTS.qwi_us_&postname.(keep=year quarter &classvars. &levelvars. Emp EmpEnd EmpS EmpSpv);
+19         	post_eb2=(Emp + EmpEnd)/2;
+20         	if EmpS > 0 and EmpSpv > 0 then post_f2=(EmpS + EmpSpv)/2;
+21         	%do i = 1 %to %sysfunc(countw(&levelvars.));
+22         		%let var=%scan(&levelvars.,&i.);
+23         		%if %substr(&var.,%sysfunc(length(&var.)),1) = "S" %then %do;
+24         			if post_f2 > 0 then post_&var.R = &var./post_f2;
+25         		%end;
+26         		%else %do;
+27         			if post_eb2 > 0 then post_&var.R = &var./post_eb2;
+28         		%end;
+29         	%end;
+30         
+31         proc sort data=postrates;
+32         	by year quarter &classvars.;
+33         run;
+34         
+35         proc sort data=OUTPUTS.qwir_us_&postname. out=rates;
+36         	by year quarter &classvars.;
+37         run;
+38         
+39         data merged_rates;
+40         	merge postrates(in=_a)
+41                       rates(in=_b);
+42         	by year quarter &classvars.;
+43         	if _a and _b;
+44         	yyq=yyq(year, quarter);
+45         	format yyq yyq6.;
+46         run;
+47         
+48         proc print data=merged_rates(where=(&where.) obs=50);
+49         id yyq;
+50         var EmpS EmpSpv post_f2 post_SepSR SepSR;
+51         run;
+52         
+53         
+54         
+55         ods pdf file="qa_rates_&postname..pdf";
+56         %do i = 1 %to  %sysfunc(countw(&levelvars.));
+57         	%let var=%scan(&levelvars.,&i.);
+58         	proc sgplot data=merged_rates(where=(&where.));
+59         		series x=yyq y=&var.R/markers
+60         		   markerattrs=(color=dagray symbol='asterisk')
+61         		   lineattrs=(color=blue )
+62         		   legendlabel="NQWI computed rates";
+63         		series x=yyq y=post_&var.R/markers
+64         		   markerattrs=(color=dagray symbol='asterisk')
+65         		   lineattrs=(color=red pattern=dash)
+66         		   legendlabel="NQWI post rates";
+3 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+67                          title "&where.";
+68         	run;
+69         %end;
+70         ods pdf close;
+71         %mend;
+72         
+73         %create_rates();
+MPRINT(CREATE_RATES):   data postrates;
+NOTE: The macro generated output from MPRINT will also be written to external file 
+      /ssgprojects/project0002/jma7lv39/nqwi/programs/test.sas while OPTIONS MPRINT and MFILE are set.
+MPRINT(CREATE_RATES):   set OUTPUTS.qwi_us_sa_f_gn_ns_op_u(keep=year quarter industry agegrp sex HirA Sep FrmJbGn FrmJbLs HirR 
+FrmJbGnS FrmJbLsS SepS HirAS Emp EmpEnd EmpS EmpSpv);
+MPRINT(CREATE_RATES):   post_eb2=(Emp + EmpEnd)/2;
+MPRINT(CREATE_RATES):   if EmpS > 0 and EmpSpv > 0 then post_f2=(EmpS + EmpSpv)/2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_HirAR = HirA/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_SepR = Sep/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_FrmJbGnR = FrmJbGn/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_FrmJbLsR = FrmJbLs/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_HirRR = HirR/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_FrmJbGnSR = FrmJbGnS/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_FrmJbLsSR = FrmJbLsS/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_SepSR = SepS/post_eb2;
+MPRINT(CREATE_RATES):   if post_eb2 > 0 then post_HirASR = HirAS/post_eb2;
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      45360 at 73:45   
+NOTE: There were 45360 observations read from the data set OUTPUTS.QWI_US_SA_F_GN_NS_OP_U.
+NOTE: The data set WORK.POSTRATES has 45360 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.23 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.05 seconds
+      memory              973.00k
+      OS Memory           6296.00k
+      Timestamp           11/02/2015 12:59:37 PM
+      Step Count                        1  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     784
+      Page Swaps                        0
+      Voluntary Context Switches        117
+      Involuntary Context Switches      58
+      Block Input Operations            50304
+      Block Output Operations           20080
+      
+
+MPRINT(CREATE_RATES):   proc sort data=postrates;
+MPRINT(CREATE_RATES):   by year quarter industry agegrp sex;
+MPRINT(CREATE_RATES):   run;
+
+NOTE: There were 45360 observations read from the data set WORK.POSTRATES.
+NOTE: The data set WORK.POSTRATES has 45360 observations and 29 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.07 seconds
+      user cpu time       0.04 seconds
+      system cpu time     0.03 seconds
+      memory              13440.09k
+      OS Memory           19212.00k
+4 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+      Timestamp           11/02/2015 12:59:37 PM
+      Step Count                        2  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     3157
+      Page Swaps                        0
+      Voluntary Context Switches        24
+      Involuntary Context Switches      9
+      Block Input Operations            24
+      Block Output Operations           20144
+      
+
+MPRINT(CREATE_RATES):   proc sort data=OUTPUTS.qwir_us_sa_f_gn_ns_op_u out=rates;
+MPRINT(CREATE_RATES):   by year quarter industry agegrp sex;
+MPRINT(CREATE_RATES):   run;
+
+NOTE: There were 45360 observations read from the data set OUTPUTS.QWIR_US_SA_F_GN_NS_OP_U.
+NOTE: The data set WORK.RATES has 45360 observations and 34 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.12 seconds
+      user cpu time       0.03 seconds
+      system cpu time     0.04 seconds
+      memory              12758.62k
+      OS Memory           18740.00k
+      Timestamp           11/02/2015 12:59:37 PM
+      Step Count                        3  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     2656
+      Page Swaps                        0
+      Voluntary Context Switches        35
+      Involuntary Context Switches      27
+      Block Input Operations            17208
+      Block Output Operations           17192
+      
+
+MPRINT(CREATE_RATES):   data merged_rates;
+MPRINT(CREATE_RATES):   merge postrates(in=_a) rates(in=_b);
+MPRINT(CREATE_RATES):   by year quarter industry agegrp sex;
+MPRINT(CREATE_RATES):   if _a and _b;
+MPRINT(CREATE_RATES):   yyq=yyq(year, quarter);
+MPRINT(CREATE_RATES):   format yyq yyq6.;
+MPRINT(CREATE_RATES):   run;
+
+NOTE: There were 45360 observations read from the data set WORK.POSTRATES.
+NOTE: There were 45360 observations read from the data set WORK.RATES.
+NOTE: The data set WORK.MERGED_RATES has 45360 observations and 59 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.08 seconds
+      user cpu time       0.04 seconds
+      system cpu time     0.03 seconds
+      memory              1081.25k
+      OS Memory           7576.00k
+      Timestamp           11/02/2015 12:59:37 PM
+      Step Count                        4  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     203
+      Page Swaps                        0
+      Voluntary Context Switches        57
+      Involuntary Context Switches      15
+5 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+      Block Input Operations            56
+      Block Output Operations           34880
+      
+
+MPRINT(CREATE_RATES):   proc print data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00') obs=50);
+MPRINT(CREATE_RATES):   id yyq;
+MPRINT(CREATE_RATES):   var EmpS EmpSpv post_f2 post_SepSR SepSR;
+MPRINT(CREATE_RATES):   run;
+
+NOTE: There were 50 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+NOTE: The PROCEDURE PRINT printed page 1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.04 seconds
+      user cpu time       0.03 seconds
+      system cpu time     0.02 seconds
+      memory              1948.53k
+      OS Memory           8088.00k
+      Timestamp           11/02/2015 12:59:37 PM
+      Step Count                        5  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     786
+      Page Swaps                        0
+      Voluntary Context Switches        42
+      Involuntary Context Switches      12
+      Block Input Operations            32
+      Block Output Operations           32
+      
+
+MPRINT(CREATE_RATES):   ods pdf file="qa_rates_sa_f_gn_ns_op_u.pdf";
+NOTE: Writing ODS PDF output to DISK destination "/ssgprojects/project0002/jma7lv39/nqwi/programs/qa_rates_sa_f_gn_ns_op_u.pdf", 
+      printer "PDF".
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=HirAR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_HirAR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           3.37 seconds
+      user cpu time       0.11 seconds
+      system cpu time     0.04 seconds
+      memory              9132.46k
+      OS Memory           19364.00k
+      Timestamp           11/02/2015 12:59:41 PM
+      Step Count                        6  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     3429
+      Page Swaps                        0
+      Voluntary Context Switches        396
+      Involuntary Context Switches      28
+      Block Input Operations            40
+      Block Output Operations           480
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot.png.
+6 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=SepR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_SepR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.53 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.03 seconds
+      memory              1990.37k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:41 PM
+      Step Count                        7  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     503
+      Page Swaps                        0
+      Voluntary Context Switches        246
+      Involuntary Context Switches      20
+      Block Input Operations            40
+      Block Output Operations           296
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot1.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=FrmJbGnR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_FrmJbGnR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.48 seconds
+      user cpu time       0.08 seconds
+      system cpu time     0.02 seconds
+      memory              2046.93k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:42 PM
+      Step Count                        8  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     299
+      Page Swaps                        0
+      Voluntary Context Switches        243
+      Involuntary Context Switches      19
+      Block Input Operations            40
+      Block Output Operations           312
+      
+7 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot2.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=FrmJbLsR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_FrmJbLsR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.43 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.03 seconds
+      memory              2044.87k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:42 PM
+      Step Count                        9  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     284
+      Page Swaps                        0
+      Voluntary Context Switches        244
+      Involuntary Context Switches      21
+      Block Input Operations            40
+      Block Output Operations           312
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot3.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=HirRR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_HirRR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.26 seconds
+      user cpu time       0.06 seconds
+      system cpu time     0.02 seconds
+      memory              2045.53k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:42 PM
+      Step Count                        10  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     282
+      Page Swaps                        0
+      Voluntary Context Switches        245
+      Involuntary Context Switches      16
+      Block Input Operations            40
+8 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+      Block Output Operations           224
+      
+WARNING: Y=HIRRR is invalid. The option expects that the column not contain all missing values.
+WARNING: Y=POST_HIRRR is invalid. The option expects that the column not contain all missing values.
+NOTE: Listing image output written to SGPlot4.png.
+WARNING: Y=HIRRR is invalid. The option expects that the column not contain all missing values.
+WARNING: Y=POST_HIRRR is invalid. The option expects that the column not contain all missing values.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=FrmJbGnSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_FrmJbGnSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.40 seconds
+      user cpu time       0.08 seconds
+      system cpu time     0.02 seconds
+      memory              2044.96k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:43 PM
+      Step Count                        11  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     282
+      Page Swaps                        0
+      Voluntary Context Switches        245
+      Involuntary Context Switches      16
+      Block Input Operations            40
+      Block Output Operations           272
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot5.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=FrmJbLsSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_FrmJbLsSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.40 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.03 seconds
+      memory              2046.00k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:43 PM
+      Step Count                        12  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     282
+9 The SAS System                                                                                      12:59 Monday, November 2, 2015
+
+      Page Swaps                        0
+      Voluntary Context Switches        244
+      Involuntary Context Switches      18
+      Block Input Operations            56
+      Block Output Operations           312
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot6.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=SepSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_SepSR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.41 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.02 seconds
+      memory              2044.96k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:43 PM
+      Step Count                        13  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     283
+      Page Swaps                        0
+      Voluntary Context Switches        245
+      Involuntary Context Switches      18
+      Block Input Operations            80
+      Block Output Operations           296
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot7.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   proc sgplot data=merged_rates(where=(sex='0' and agegrp='A00' and industry='00'));
+MPRINT(CREATE_RATES):   series x=yyq y=HirASR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=blue ) 
+legendlabel="NQWI computed rates";
+MPRINT(CREATE_RATES):   series x=yyq y=post_HirASR/markers markerattrs=(color=dagray symbol='asterisk') lineattrs=(color=red 
+pattern=dash) legendlabel="NQWI post rates";
+MPRINT(CREATE_RATES):   title "sex='0' and agegrp='A00' and industry='00'";
+MPRINT(CREATE_RATES):   run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.37 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.02 seconds
+      memory              2045.62k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:44 PM
+      Step Count                        14  Switch Count  0
+10 The SAS System                                                                                     12:59 Monday, November 2, 2015
+
+      Page Faults                       0
+      Page Reclaims                     282
+      Page Swaps                        0
+      Voluntary Context Switches        244
+      Involuntary Context Switches      19
+      Block Input Operations            80
+      Block Output Operations           288
+      
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: Listing image output written to SGPlot8.png.
+NOTE: The column format YYQ6 is replaced by an auto-generated format on the axis.
+NOTE: There were 84 observations read from the data set WORK.MERGED_RATES.
+      WHERE (sex='0') and (agegrp='A00') and (industry='00');
+
+MPRINT(CREATE_RATES):   ods pdf close;
+NOTE: ODS PDF printed 9 pages to /ssgprojects/project0002/jma7lv39/nqwi/programs/qa_rates_sa_f_gn_ns_op_u.pdf.
+74         
+
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: The SAS System used:
+      real time           35.52 seconds
+      user cpu time       1.05 seconds
+      system cpu time     0.43 seconds
+      memory              19436.84k
+      OS Memory           21040.00k
+      Timestamp           11/02/2015 12:59:44 PM
+      Step Count                        14  Switch Count  42
+      Page Faults                       0
+      Page Reclaims                     19337
+      Page Swaps                        0
+      Voluntary Context Switches        2851
+      Involuntary Context Switches      338
+      Block Input Operations            68240
+      Block Output Operations           95936
+      

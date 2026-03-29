@@ -1,0 +1,10 @@
+---------------------------------------------------
+Job ID       : 55086.ecco.vrdc.cornell.edu
+User ID      : lv39
+Job name     : 01_readin
+Resources    : mem=8192mb,ncpus=1,neednodes=regular
+Execute queue: regular
+Other vars
+PBS_O_QUEUE=
+PBS_ENVIRONMENT=
+mkdir: cannot create directory `../data/R2015Q1': File exists

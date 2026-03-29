@@ -1,0 +1,9 @@
+---------------------------------------------------
+Job ID       : 55094.ecco.vrdc.cornell.edu
+User ID      : lv39
+Job name     : 02_compare_rate
+Resources    : mem=8192mb,ncpus=1,neednodes=regular
+Execute queue: regular
+Other vars
+PBS_O_QUEUE=
+PBS_ENVIRONMENT=

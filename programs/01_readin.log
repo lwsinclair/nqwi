@@ -1,0 +1,292 @@
+1                                                          The SAS System                             12:10 Monday, November 2, 2015
+
+NOTE: Copyright (c) 2002-2012 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M0) 
+      Licensed to CORNELL UNIVERSITY-T&R, Site 70084769.
+NOTE: This session is executing on the Linux 2.6.32-573.3.1.el6.x86_64 (LIN X64) platform.
+
+
+
+NOTE: Updated analytical products:
+      
+      SAS/STAT 12.3 (maintenance)
+      SAS/ETS 12.3 (maintenance)
+      SAS/OR 12.3 (maintenance)
+      SAS/IML 12.3 (maintenance)
+      SAS/QC 12.3 (maintenance)
+
+NOTE: Additional host information:
+
+ Linux LIN X64 2.6.32-573.3.1.el6.x86_64 #1 SMP Thu Aug 13 22:55:16 UTC 2015 x86_64 CentOS release 6.3 (Final) 
+
+You are running SAS 9. Some SAS 8 files will be automatically converted 
+by the V9 engine; others are incompatible.  Please see 
+http://support.sas.com/rnd/migration/planning/platform/64bit.html
+
+PROC MIGRATE will preserve current SAS file attributes and is 
+recommended for converting all your SAS libraries from any 
+SAS 8 release to SAS 9.  For details and examples, please see
+http://support.sas.com/rnd/migration/index.html
+
+
+This message is contained in the SAS news file, and is presented upon
+initialization.  Edit the file "news" in the "misc/base" directory to
+display site-specific news and information in the program log.
+The command line option "-nonews" will prevent this display.
+
+
+
+
+NOTE: SAS initialization used:
+      real time           28.09 seconds
+      cpu time            0.03 seconds
+      
+
+NOTE: AUTOEXEC processing beginning; file is /home/lv39/autoexec.sas.
+
+NOTE: Libref OPMQA was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /home/lv39/Desktop/opm-qa
+NOTE: Libref HERE was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /ssgprojects/project0002/jma7lv39/nqwi/programs
+=========== running on compute-0-8.ecco ============
+
+NOTE: AUTOEXEC processing completed.
+
+1          /* Readin NQWI */
+2          
+3          %include "config.sas";
+NOTE: Libref OUTPUTS was successfully assigned as follows: 
+2 The SAS System                                                                                      12:10 Monday, November 2, 2015
+
+      Engine:        V9 
+      Physical Name: /ssgprojects/project0002/jma7lv39/nqwi/data/R2015Q1
+10         
+11         %macro readfiles(name=,type=,rtype=);
+12         filename input pipe "gunzip -c &inputs./DVD-&type./&name..csv.gz";
+13         
+14         /*
+15         %let saswork=%sysfunc(pathname(WORK));
+16         x gunzip -c &inputs./DVD-&type./&name..csv.gz > &saswork./&name..csv;
+17         */
+18         
+19         /* proc import out=tmp datafile="&saswork./&name..csv"; */
+20                      data OUTPUTS.&name.    ;
+21                      %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+22                      infile input delimiter = ',' MISSOVER DSD lrecl=32767 firstobs=2 ;
+23                         informat periodicity $1. ;
+24                         informat seasonadj $1. ;
+25                         informat geo_level $1. ;
+26                         informat geography $8. ;
+27                         informat ind_level $1. ;
+28                         informat industry $5. ;
+29                         informat ownercode $3. ;
+30                         informat sex $1. ;
+31                         informat agegrp $3. ;
+32                         informat race $2. ;
+33                         informat ethnicity $2. ;
+34                         informat education $2. ;
+35                         informat firmage $1. ;
+36                         informat firmsize $1. ;
+37                      input
+38                                 periodicity $
+39                                 seasonadj $
+40                                 geo_level $
+41                                 geography $
+42                                 ind_level $
+43                                 industry $
+44                                 ownercode $
+45                                 sex $
+46                                 agegrp $
+47                                 race $
+48                                 ethnicity $
+49                                 education $
+50                                 firmage $
+51                                 firmsize $
+52                                 year
+53                                 quarter
+54         %if ( "&rtype." = "levels" ) %then %do;
+55                                 Emp
+56                                 EmpEnd
+57                                 EmpS
+58                                 EmpTotal
+59                                 EmpSpv
+60                                 HirA
+61                                 HirN
+62                                 HirR
+63                                 Sep
+64                                 HirAEnd
+65                                 SepBeg
+3 The SAS System                                                                                      12:10 Monday, November 2, 2015
+
+66                                 HirAEndRepl
+67                                 HirAEndR
+68                                 SepBegR
+69                                 HirAEndReplR
+70                                 HirAS
+71                                 HirNS
+72                                 SepS
+73                                 SepSnx
+74                                 TurnOvrS
+75                                 FrmJbGn
+76                                 FrmJbLs
+77                                 FrmJbC
+78                                 FrmJbGnS
+79                                 FrmJbLsS
+80                                 FrmJbCS
+81                                 EarnS
+82                                 EarnBeg
+83                                 EarnHirAS
+84                                 EarnHirNS
+85                                 EarnSepS
+86                                 Payroll
+87                                 sEmp
+88                                 sEmpEnd
+89                                 sEmpS
+90                                 sEmpTotal
+91                                 sEmpSpv
+92                                 sHirA
+93                                 sHirN
+94                                 sHirR
+95                                 sSep
+96                                 sHirAEnd
+97                                 sSepBeg
+98                                 sHirAEndRepl
+99                                 sHirAEndR
+100                                sSepBegR
+101                                sHirAEndReplR
+102                                sHirAS
+103                                sHirNS
+104                                sSepS
+105                                sSepSnx
+106                                sTurnOvrS
+107                                sFrmJbGn
+108                                sFrmJbLs
+109                                sFrmJbC
+110                                sFrmJbGnS
+111                                sFrmJbLsS
+112                                sFrmJbCS
+113                                sEarnS
+114                                sEarnBeg
+115                                sEarnHirAS
+116                                sEarnHirNS
+117                                sEarnSepS
+118                                sPayroll
+119        %end; /* end levels */
+120        %if ( "&rtype." = "rates" ) %then %do;
+121                                HirAR
+122                                HirNR
+123                                HirRR
+4 The SAS System                                                                                      12:10 Monday, November 2, 2015
+
+124                                SepR
+125                                HirAEndR
+126                                SepBegR
+127                                HirAsR
+128                                HirNsR
+129                                SepSR
+130                                SepSnxR
+131                                TurnOvrSR
+132                                FrmJbGnR
+133                                FrmJbLsR
+134                                FrmJbCR
+135                                HirAEndReplR
+136                                FrmJbGnSR
+137                                FrmJbLsSR
+138                                FrmJbCSR
+139        %end;
+140                    ;
+141                    if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+142                    run;
+143        
+144        run;
+145        %mend;
+146        
+147        
+148        %macro readfiles_r(name=,type=);
+149        filename input pipe "gunzip -c &inputs./DVD-&type./&name..csv.gz";
+150        
+151        
+152        %let saswork=%sysfunc(pathname(WORK));
+153        x gunzip -c &inputs./DVD-&type./&name..csv.gz > &saswork./&name..csv;
+154        
+155        
+156        proc import out=tmp datafile="&saswork./&name..csv";
+157        run;
+158        %mend;
+159        
+160        %readfiles(name=qwi_us_sa_f_gn_ns_op_u,type=sa_f,rtype=levels);
+
+NOTE: The infile INPUT is:
+      Pipe command="gunzip -c /data/raw/nqwi/R2015Q1/DVD-sa_f/qwi_us_sa_f_gn_ns_op_u.csv.gz"
+
+NOTE: 45360 records were read from the infile INPUT.
+      The minimum record length was 398.
+      The maximum record length was 458.
+NOTE: The data set OUTPUTS.QWI_US_SA_F_GN_NS_OP_U has 45360 observations and 80 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.45 seconds
+      user cpu time       0.36 seconds
+      system cpu time     0.04 seconds
+      memory              1054.50k
+      OS Memory           6296.00k
+      Timestamp           11/02/2015 12:10:52 PM
+      Step Count                        1  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     727
+      Page Swaps                        0
+      Voluntary Context Switches        398
+      Involuntary Context Switches      74
+5 The SAS System                                                                                      12:10 Monday, November 2, 2015
+
+      Block Input Operations            32
+      Block Output Operations           50184
+      
+
+161        %readfiles(name=qwir_us_sa_f_gn_ns_op_u,type=sa_f,rtype=rates);
+
+NOTE: The infile INPUT is:
+      Pipe command="gunzip -c /data/raw/nqwi/R2015Q1/DVD-sa_f/qwir_us_sa_f_gn_ns_op_u.csv.gz"
+
+NOTE: 45360 records were read from the infile INPUT.
+      The minimum record length was 98.
+      The maximum record length was 136.
+NOTE: The data set OUTPUTS.QWIR_US_SA_F_GN_NS_OP_U has 45360 observations and 34 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.17 seconds
+      user cpu time       0.13 seconds
+      system cpu time     0.02 seconds
+      memory              518.50k
+      OS Memory           6296.00k
+      Timestamp           11/02/2015 12:10:53 PM
+      Step Count                        2  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     18
+      Page Swaps                        0
+      Voluntary Context Switches        170
+      Involuntary Context Switches      27
+      Block Input Operations            0
+      Block Output Operations           17160
+      
+
+162        
+163        
+
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: The SAS System used:
+      real time           28.75 seconds
+      user cpu time       0.51 seconds
+      system cpu time     0.08 seconds
+      memory              4918.06k
+      OS Memory           6296.00k
+      Timestamp           11/02/2015 12:10:53 PM
+      Step Count                        2  Switch Count  17
+      Page Faults                       0
+      Page Reclaims                     5380
+      Page Swaps                        0
+      Voluntary Context Switches        763
+      Involuntary Context Switches      129
+      Block Input Operations            176
+      Block Output Operations           67464
+      

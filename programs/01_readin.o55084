@@ -1,0 +1,10 @@
+---------------------------------------------------
+Job ID       : 55084.ecco.vrdc.cornell.edu
+User ID      : lv39
+Job name     : 01_readin
+Resources    : mem=8192mb,ncpus=1,neednodes=regular
+Execute queue: regular
+Other vars
+PBS_O_QUEUE=
+PBS_ENVIRONMENT=
+gzip: /data/raw/nqwi/R2015Q1/qwi_us_sa_f_gn_ns_op_u.csv.gz: No such file or directory

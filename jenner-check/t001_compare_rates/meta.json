@@ -1,0 +1,8 @@
+{
+  "bundle": "t001_compare_rates",
+  "source_file": "programs/02_compare_rates.sas",
+  "source_blob_sha": "86f87009e72dc1d8a8c7426dcb2456b1a30c4fff",
+  "source_commit": "cfde1bf5f17cc7d3fd6fbaaa2d8d65e039879509",
+  "tier": "real_data",
+  "notes": "NQWI QA comparison. Recomputes hire/separation/job-flow rates from QWI levels (post_eb2/post_f2 denominators, the %create_rates rate loop), merges with published rates, and PROC PRINTs computed post_SepSR vs published SepSR. Data: the published U.S. national QA cell (sex=0, agegrp=A00, industry=00), 1993Q1-1998Q4 (24 quarters), extracted from the repo's own data/R2015Q1 sas7bdat outputs. Substitution: gunzip-pipe + libname OUTPUTS replaced with two inline-DATALINES DATA steps using the same informat/input column structure. Output matches programs/02_compare_rates.lst to 4 decimals."
+}

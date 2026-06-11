@@ -1,0 +1,14 @@
+{
+  "_captured_at": "2026-06-11T19:04:25Z",
+  "_captured_run_id": "r_019eb811b42b7452b3b97c5276191816",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "Read 24 rows from DATALINES.",
+    "Wrote merged_rates (24 rows, 36 columns).",
+    "Stream 1 processed 24 rows, max BY-group size: 1 (O(1) memory verified)",
+    "PROC PRINT completed: 24 observations printed, 5 variables"
+  ],
+  "log_does_not_contain": ["ERROR:", "[JENNER-ERROR"],
+  "diagnostics": {"parse_warnings": [], "runtime_warnings": []}
+}

@@ -1,0 +1,8 @@
+{
+  "bundle": "t002_readin_levels",
+  "source_file": "programs/01_readin.sas",
+  "source_blob_sha": "ea4049e89779a1a9ecc609e6705db6f90a805914",
+  "source_commit": "cfde1bf5f17cc7d3fd6fbaaa2d8d65e039879509",
+  "tier": "real_data",
+  "notes": "NQWI read-in column map. Exercises the upstream %readfiles macro's rtype=levels expansion: the full 14-variable informat block plus the 80-column INPUT statement that maps a Census QWI levels extract (employment, hires, separations, firm job flows, beginning/end stocks, and their s-flag siblings). Data: published Alaska total-economy series (geography=02, sex=0, agegrp=A00, industry=00), 2000Q1-2002Q4 (12 quarters), from the repo's own data/R2015Q1 read-in output (qwi_ak_sa_f_gs_ns_op_u.sas7bdat). Substitution: gunzip pipe replaced by inline DATALINES; informat/input statements unchanged. PROC MEANS + PROC PRINT confirm the 80-column parse and missing-value handling."
+}

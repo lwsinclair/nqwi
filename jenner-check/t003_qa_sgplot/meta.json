@@ -1,0 +1,8 @@
+{
+  "bundle": "t003_qa_sgplot",
+  "source_file": "programs/02_compare_rates.sas",
+  "source_blob_sha": "86f87009e72dc1d8a8c7426dcb2456b1a30c4fff",
+  "source_commit": "cfde1bf5f17cc7d3fd6fbaaa2d8d65e039879509",
+  "tier": "real_data",
+  "notes": "NQWI QA chart. Reproduces the upstream %create_rates two-series SGPLOT comparison (one series for the NQWI-computed rate, one for the published rate) for the seasonal separation rate SepS, the same comparison drawn into the repo's qa_rates_*.pdf. Builds merged_rates exactly as upstream (recompute post_SepSR from levels, merge with published SepSR) then draws series x=yyq for both. Data: published U.S. national QA cell (sex=0, agegrp=A00, industry=00), 1993Q1-1998Q4, from the repo's own data/R2015Q1 output. Substitution: gunzip pipe + libname OUTPUTS replaced by inline DATALINES. Renders PNG + SVG deterministically (97622 / 21314 bytes across re-runs)."
+}
